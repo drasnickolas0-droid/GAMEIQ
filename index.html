@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMEIQ — Seu treinador competitivo</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#090a0f;--card:#12141f;--purple:#a855f7;
+  --cyan:#06b6d4;--white:#f8fafc;--muted:#9295a7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);
+font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px 7%;display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid #292a37}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--purple)}
+button{background:linear-gradient(100deg,var(--purple),#6844df);
+border:0;color:white;padding:13px 20px;border-radius:9px;
+font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.container{width:min(1050px,90%);margin:65px auto}
+.hero{text-align:center;margin-bottom:45px}
+h1{font-size:clamp(35px,7vw,65px);margin:10px 0}
+h1 span{color:var(--purple)}
+p{color:var(--muted);line-height:1.7}
+.panel{background:var(--card);border:1px solid #292a37;
+border-radius:17px;padding:27px;max-width:440px;margin:auto}
+input{width:100%;padding:14px;margin:8px 0 15px;
+border-radius:8px;border:1px solid #343648;background:#090a0f;
+color:white;font-size:15px}
+label{font-size:13px;color:#c5c6d1}
+.panel button{width:100%;margin-top:8px}
+.link{background:none;color:#c084fc;padding:12px}
+.hidden{display:none!important}
+#message{font-size:13px;min-height:25px;color:#67e8f9}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:25px}
+.card{background:var(--card);padding:23px;border:1px solid #292a37;border-radius:13px}
+.card h3{margin-top:0}
+.tag{color:#c084fc;font-size:12px;font-weight:bold}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">GAME<span>IQ</span></div>
+ <button id="headerButton" onclick="showAuth('login')">Entrar</button>
+</header>
+
+<main>
+<section id="home" class="container">
+ <div class="hero">
+  <div class="tag">SEU TREINADOR COMPETITIVO</div>
+  <h1>Jogue melhor.<br><span>Suba de patente.</span></h1>
+  <p>Análises, desafios e acompanhamento para evoluir no Valorant.</p>
+  <button onclick="showAuth('signup')">COMEÇAR GRÁTIS</button>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="tag">01</div><h3>AI Coach</h3><p>Prepare sua evolução competitiva.</p></div>
+  <div class="card"><div class="tag">02</div><h3>Weakness Finder</h3><p>Identifique seus pontos fracos.</p></div>
+  <div class="card"><div class="tag">03</div><h3>Progress Tracker</h3><p>Acompanhe seu desempenho.</p></div>
+ </div>
+ <h2 style="text-align:center;margin-top:55px">Escolha seu plano</h2>
+ <div class="cards">
+  <div class="card"><h3>FREE</h3><h2>R$ 0</h2><p>Dashboard básico<br>Registro de partidas<br>10 mensagens mensais no Coach</p></div>
+  <div class="card"><h3>PRO</h3><h2>R$ 14,90/mês</h2><p>AI Coach<br>Análises detalhadas<br>Desafios personalizados</p></div>
+  <div class="card"><h3>ELITE</h3><h2>R$ 24,90/mês</h2><p>Todos os recursos Pro<br>Relatórios avançados<br>Análises competitivas</p></div>
+ </div>
+</section>
+
+<section id="auth" class="container hidden">
+ <div class="panel">
+  <h2 id="authTitle">Entrar</h2>
+  <p id="authDescription">Acesse sua conta GAMEIQ.</p>
+  <form id="authForm">
+   <div id="nameArea" class="hidden">
+    <label>Seu nome</label>
+    <input id="name" placeholder="Como podemos te chamar?">
+   </div>
+   <label>E-mail</label>
+   <input id="email" type="email" required placeholder="seu@email.com">
+   <label>Senha</label>
+   <input id="password" type="password" required minlength="6" placeholder="Mínimo de 6 caracteres">
+   <div id="confirmArea" class="hidden">
+    <label>Confirmar senha</label>
+    <input id="confirmPassword" type="password" minlength="6">
+   </div>
+   <button id="submitButton" type="submit">Entrar</button>
+  </form>
+  <p id="message"></p>
+  <button class="link" id="switchButton" onclick="showAuth('signup')">Criar uma conta</button>
+  <button class="link" onclick="showHome()">Voltar ao início</button>
+ </div>
+</section>
+
+<section id="dashboard" class="container hidden">
+ <div class="hero">
+  <div class="tag">PAINEL DO JOGADOR</div>
+  <h1>Olá, <span id="playerName">Jogador</span>!</h1>
+  <p>Sua jornada competitiva começa aqui.</p>
+ </div>
+ <div class="cards">
+  <div class="card"><div class="tag">SEU PLANO</div><h2>FREE</h2><p>Plano atual</p></div>
+  <div class="card"><div class="tag">SEU OBJETIVO</div><h2>EVOLUIR</h2><p>Continue treinando.</p></div>
+  <div class="card"><div class="tag">SUA CONTA</div><h3>Conectada</h3><p id="playerEmail"></p></div>
+ </div>
+ <div class="card" style="margin-top:20px">
+  <h3>Seu perfil</h3>
+  <label>Riot ID</label>
+  <input id="riotId" placeholder="Nome#TAG">
+  <label>Objetivo competitivo</label>
+  <input id="goal" placeholder="Ex.: alcançar Diamante">
+  <button onclick="saveProfile()">Salvar perfil</button>
+  <p id="profileMessage"></p>
+ </div>
+ <button style="margin-top:25px" onclick="logout()">Sair da conta</button>
+</section>
+</main>
+<footer>GAMEIQ © 2026 — Sua evolução começa agora.</footer>
+
+<script>
+const SUPABASE_URL = 'https://romqumvbqxtptqrvobz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_g8VN53TNg61XNnvr-WJ7sA_OIeu3cFR';
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
+let authMode = 'login';
+
+const $ = id => document.getElementById(id);
+
+function showHome(){
+ $('home').classList.remove('hidden');
+ $('auth').classList.add('hidden');
+ $('dashboard').classList.add('hidden');
+ $('headerButton').classList.remove('hidden');
+}
+
+function showAuth(mode){
+ authMode=mode;
+ $('home').classList.add('hidden');
+ $('dashboard').classList.add('hidden');
+ $('auth').classList.remove('hidden');
+ $('headerButton').classList.add('hidden');
+ const signup=mode==='signup';
+ $('authTitle').textContent=signup?'Criar conta':'Entrar';
+ $('authDescription').textContent=signup?'Crie sua conta GAMEIQ gratuitamente.':'Acesse sua conta.';
+ $('nameArea').classList.toggle('hidden',!signup);
+ $('confirmArea').classList.toggle('hidden',!signup);
+ $('submitButton').textContent=signup?'Criar minha conta':'Entrar';
+ $('switchButton').textContent=signup?'Já tenho conta':'Não tenho conta';
+ $('switchButton').onclick=()=>showAuth(signup?'login':'signup');
+ $('message').textContent='';
+}
+
+function showDashboard(user){
+ currentUser=user;
+ $('home').classList.add('hidden');
+ $('auth').classList.add('hidden');
+ $('dashboard').classList.remove('hidden');
+ $('headerButton').classList.add('hidden');
+ $('playerName').textContent=user.user_metadata?.display_name||user.email.split('@')[0];
+ $('playerEmail').textContent=user.email;
+ loadProfile();
+}
+
+async function loadProfile(){
+ if(!currentUser)return;
+ const {data,error}=await db.from('gameiq_user_data')
+ .select('data').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.error(error);return}
+ const profile=data?.data||{};
+ $('riotId').value=profile.riotId||'';
+ $('goal').value=profile.goal||'';
+}
+
+async function saveProfile(){
+ if(!currentUser)return;
+ const profile={
+  riotId:$('riotId').value.trim(),
+  goal:$('goal').value.trim()
+ };
+ const {error}=await db.from('gameiq_user_data').upsert({
+  user_id:currentUser.id,
+  data:profile,
+  updated_at:new Date().toISOString()
+ },{onConflict:'user_id'});
+ $('profileMessage').textContent=error?'Erro ao salvar: '+error.message:'Perfil salvo com sucesso!';
+}
+
+$('authForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=$('submitButton');
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ const signup=authMode==='signup';
+ button.disabled=true;
+ button.textContent='Aguarde...';
+ $('message').textContent='';
+ try{
+  if(signup){
+   if(password!==$('confirmPassword').value){
+    throw new Error('As senhas não coincidem.');
+   }
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{display_name:$('name').value.trim()}}
+   });
+   if(error)throw error;
+   if(data.session){
+    showDashboard(data.user);
+   }else{
+    $('message').textContent='Cadastro iniciado! Confira seu e-mail para confirmar a conta e depois entre.';
+   }
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   showDashboard(data.user);
+  }
+ }catch(error){
+  $('message').textContent=error.message||'Não foi possível concluir.';
+ }finally{
+  button.disabled=false;
+  button.textContent=signup?'Criar minha conta':'Entrar';
+ }
+});
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ showHome();
+}
+
+async function init(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)console.error(error);
+ if(session?.user)showDashboard(session.user);
+ else showHome();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){
+  currentUser=null;
+  showHome();
+ }
+});
+
+init();
+</script>
+</body>
+</html>
